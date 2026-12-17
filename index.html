@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<!-- ============ START SCREEN ============ -->
+<section id="screen-start" class="screen active">
+  <div class="start-wrap">
+    <div class="logo-badge">
+      <svg class="logo-svg" viewBox="0 0 160 160" width="150" height="150">
+        <circle cx="80" cy="80" r="76" fill="none" stroke="#e8c15a" stroke-width="3"/>
+        <circle cx="80" cy="80" r="66" fill="#12503d"/>
+        <text x="80" y="66" text-anchor="middle" class="logo-suit" fill="#c1440e">♥</text>
+        <text x="80" y="106" text-anchor="middle" class="logo-suit" fill="#e8c15a">♠</text>
+        <text x="52" y="90" text-anchor="middle" class="logo-suit-sm" fill="#f2e8d5">♦</text>
+        <text x="108" y="90" text-anchor="middle" class="logo-suit-sm" fill="#f2e8d5">♣</text>
+      </svg>
+    </div>
+    <h1 class="game-title">CHECK GAMES</h1>
+    <p class="game-author">made by daroum xavi</p>
+ 
+    <div class="start-menu">
+      <button class="btn btn-primary" id="btn-vs-bots">Play vs Bots</button>
+      <button class="btn btn-secondary" id="btn-local-mp">Local Multiplayer</button>
+      <button class="btn btn-ghost" id="btn-rules">How to Play</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- ============ SETUP SCREEN ============ -->
+<section id="screen-setup" class="screen">
+  <div class="panel">
+    <h2 id="setup-title">Table Setup</h2>
+    <div class="field-row">
+      <label>Number of players</label>
+      <div class="stepper">
+        <button id="players-minus" class="step-btn">−</button>
+        <span id="players-count">3</span>
+        <button id="players-plus" class="step-btn">+</button>
+      </div>
+    </div>
+    <div id="player-slots" class="player-slots"></div>
+    <div class="setup-actions">
+      <button class="btn btn-ghost" id="btn-setup-back">Back</button>
+      <button class="btn btn-primary" id="btn-setup-start">Deal the cards</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- ============ RULES SCREEN ============ -->
+<section id="screen-rules" class="screen">
+  <div class="panel panel-rules">
+    <h2>How to Play — Check Games</h2>
+    <div class="rules-body">
+      <p><strong>Goal:</strong> be the first to empty your hand. Match the top card by suit or by rank. Suits here go by local names: <b>Coeur Rouge</b> (♥), <b>Biscuit</b> (♦), <b>Arachide</b> (♣), <b>Makabo Noire</b> (♠).</p>
+      <p><strong>Card values</strong> (used only when a round ends): number cards = face value, King = 2, Queen = 3, Jack = 20, Ace = 20, Joker = 40.</p>
+      <p><strong>7</strong> forces the next player to pick 2. <strong>Joker</strong> forces the next player to pick 4. These stack: if the next player answers with another 7 or Joker, the pickup total adds up and passes on. A <strong>Jack</strong> blocks any pending pick-up completely — whoever plays after the blocker may then play any card freely.</p>
+      <p><strong>Jack</strong> can be played at any time regardless of the current card. Unless it was used to block a pick-up, after playing it you command a suit — the next player must answer with that suit or keep picking up cards until someone can.</p>
+      <p><strong>Ace</strong> can be played on the same suit as the current card even if the rank doesn't match, and skips the next player. Two Aces played together skip the next two players. Aces cannot block a pick-up.</p>
+      <p><strong>2</strong> can be played at any time. Play it "under" to keep normal matching rules going from the 2. Play it "up" and the next player may play absolutely any card.</p>
+      <p>You may lay down several cards of the same rank together in one turn.</p>
+      <p>Emptying your hand with a single final card is a <strong>Game!</strong> Emptying it with two or more cards at once is a <strong>Check Game!</strong></p>
+      <p><strong>Between rounds:</strong> everyone left adds up the value of the cards still in hand. Whoever holds the highest total is eliminated. This repeats until two players remain.</p>
+      <p><strong>The Final:</strong> the last two players are dealt 10 cards each (instead of 8) and play it out. The winner earns a trophy.</p>
+    </div>
+    <button class="btn btn-primary" id="btn-rules-back">Back</button>
+  </div>
+</section>
+ 
+<!-- ============ GAME SCREEN ============ -->
+<section id="screen-game" class="screen">
+  <div class="table" id="game-table">
+ 
+    <div class="hud-top">
+      <div class="hud-round" id="hud-round">Round 1</div>
+      <div class="hud-players" id="hud-players"></div>
+      <button class="btn btn-ghost btn-tiny" id="btn-quit">Quit</button>
+    </div>
+ 
+    <div class="opponents-row" id="opponents-row"></div>
+ 
+    <div class="center-area">
+      <div class="pile-group">
+        <div class="pile draw-pile" id="draw-pile">
+          <div class="card card-back"></div>
+          <div class="pile-count" id="draw-count">0</div>
+        </div>
+        <div class="pile discard-pile" id="discard-pile"></div>
+      </div>
+      <div id="pending-banner" class="pending-banner hidden"></div>
+      <div id="suit-banner" class="suit-banner hidden"></div>
+    </div>
+ 
+    <div class="log-panel" id="log-panel"></div>
+ 
+    <div class="hand-zone">
+      <div class="hand-owner" id="hand-owner">Your hand</div>
+      <div class="hand-row" id="hand-row"></div>
+      <div class="hand-actions">
+        <button class="btn btn-secondary" id="btn-play-selected" disabled>Play</button>
+        <button class="btn btn-ghost" id="btn-draw">Pick up</button>
+        <span id="turn-timer" class="turn-timer">24s</span>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- cheat code reveal -->
+  <div class="modal hidden" id="modal-cheat">
+    <div class="modal-box">
+      <h3 id="cheat-title">🔓 Hand Revealed</h3>
+      <div id="cheat-body" class="round-end-body"></div>
+      <button class="btn btn-primary" id="btn-cheat-close">Close</button>
+    </div>
+  </div>
+ 
+  <!-- suit chooser modal (after playing a Jack, not as a block) -->
+  <div class="modal hidden" id="modal-suit-choice">
+    <div class="modal-box">
+      <h3>Command a suit</h3>
+      <div class="suit-choice-grid">
+        <button class="suit-choice-btn" data-suit="hearts">♥ Coeur Rouge</button>
+        <button class="suit-choice-btn" data-suit="diamonds">♦ Biscuit</button>
+        <button class="suit-choice-btn" data-suit="clubs">♣ Arachide</button>
+        <button class="suit-choice-btn" data-suit="spades">♠ Makabo Noire</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- 2 up/under chooser -->
+  <div class="modal hidden" id="modal-two-choice">
+    <div class="modal-box">
+      <h3>Play the 2...</h3>
+      <div class="suit-choice-grid two-choice-grid">
+        <button class="suit-choice-btn" id="two-under">Under (normal rules continue)</button>
+        <button class="suit-choice-btn" id="two-up">Up (next player plays anything)</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- hot-seat pass screen -->
+  <div class="modal hidden" id="modal-pass">
+    <div class="modal-box pass-box">
+      <h3 id="pass-title">Pass the device to</h3>
+      <p class="pass-name" id="pass-name">Player</p>
+      <button class="btn btn-primary" id="btn-pass-ready">I'm ready</button>
+    </div>
+  </div>
+ 
+  <!-- round / elimination overlay -->
+  <div class="modal hidden" id="modal-round-end">
+    <div class="modal-box">
+      <h3 id="round-end-title">Round over</h3>
+      <div id="round-end-body" class="round-end-body"></div>
+      <button class="btn btn-primary" id="btn-round-continue">Continue</button>
+    </div>
+  </div>
+ 
+  <!-- final winner overlay -->
+  <div class="modal hidden" id="modal-winner">
+    <div class="modal-box winner-box">
+      <div class="trophy-big">🏆</div>
+      <h2 id="winner-title">Winner!</h2>
+      <p id="winner-sub"></p>
+      <div class="setup-actions">
+        <button class="btn btn-secondary" id="btn-winner-menu">Main Menu</button>
+        <button class="btn btn-primary" id="btn-winner-again">Play Again</button>
+      </div>
+    </div>
+  </div>
+ 
+</section>
+ 
+<script src="script.js"></script>
+</body>
+</html>
